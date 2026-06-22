@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 2: Data Modeling using the ER Model</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Poppins', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace']
+                    },
+                    colors: {
+                        brand: {
+                            navy: '#003b49',     /* Deep corporate navy */
+                            teal: '#00758f',     /* Dynamic modern teal */
+                            orange: '#f29111',   /* MySQL warm accent orange */
+                            slate: '#0a252c',    /* Ultra dark slate */
+                            light: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .slide-step {
+            display: none;
+        }
+        .slide-step.active {
+            display: flex;
+        }
+        /* Custom scrollbar for outline */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a252c;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00758f;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-brand-slate text-slate-100 font-sans overflow-hidden h-screen flex flex-col justify-between">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-brand-navy border-b border-brand-teal/30 px-8 py-4 flex justify-between items-center z-10">
+        <div class="flex items-center gap-3">
+            <span class="bg-brand-orange text-white text-xs px-2.5 py-1 rounded-full font-bold uppercase tracking-wider font-display">Week 02</span>
+            <h2 class="text-sm md:text-base font-semibold text-slate-200 tracking-wide font-display">CS 201: Database Management Systems</h2>
+        </div>
+        <div class="text-xs text-brand-orange font-mono bg-brand-slate/80 px-3 py-1.5 rounded-md border border-brand-teal/20">
+            MySQL Reference Architecture
+        </div>
+    </header>
+
+    <!-- Main Presentation Workspace -->
+    <main class="flex-grow relative flex items-center justify-center p-4 md:p-8">
+        
+        <!-- Interactive Sidebar Directory -->
+        <aside id="slide-directory" class="absolute left-4 top-4 bottom-4 w-72 bg-brand-navy/95 border border-brand-teal/30 rounded-xl p-4 flex flex-col justify-between z-20 shadow-2xl transition-all duration-300 transform -translate-x-[300px] lg:translate-x-0 lg:static lg:h-full lg:mr-4">
+            <div>
+                <h3 class="text-xs font-bold text-brand-orange uppercase tracking-wider mb-3 pb-2 border-b border-brand-teal/20 flex justify-between items-center">
+                    <span>Presentation Map</span>
+                    <button onclick="toggleDirectory()" class="lg:hidden text-slate-400 hover:text-white">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </h3>
+                <div class="overflow-y-auto max-h-[460px] space-y-1 pr-1" id="directory-list">
+                    <!-- Javascript will populate the list elements here dynamically -->
+                </div>
+            </div>
+            <div class="pt-4 border-t border-brand-teal/20 text-[11px] text-slate-400">
+                <p>Use <kbd class="px-1.5 py-0.5 bg-brand-slate rounded border border-brand-teal/30">←</kbd> <kbd class="px-1.5 py-0.5 bg-brand-slate rounded border border-brand-teal/30">→</kbd> arrows or spacebar to navigate.</p>
+            </div>
+        </aside>
+
+        <!-- Slide Frame Container -->
+        <div class="w-full max-w-5xl aspect-[16/9] bg-brand-navy rounded-2xl border border-brand-teal/20 shadow-2xl overflow-hidden relative flex flex-col justify-between p-8 md:p-12">
+            
+            <!-- Dynamic Slides Section -->
+            <div class="flex-grow flex flex-col justify-center">
+                
+                <!-- Slide 1: Welcome & Cover -->
+                <section class="slide-step active flex-col text-center" data-title="1. Course Cover">
+                    <span class="text-brand-orange text-lg tracking-widest uppercase font-bold font-display mb-2">CS 201: Core Lecture</span>
+                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-none mb-6 font-display">
+                        Data Modeling &<br><span class="text-brand-orange">The ER Model</span>
+                    </h1>
+                    <p class="text-slate-300 max-w-2xl mx-auto text-base md:text-lg">
+                        Transitioning real-world requirements into logical, efficient, and standardized MySQL schemas.
+                    </p>
+                    <div class="mt-8 flex justify-center gap-4 text-xs font-mono text-slate-400">
+                        <span><i class="fa-solid fa-user mr-2 text-brand-teal"></i>Instructor Slide Deck</span>
+                        <span>•</span>
+                        <span><i class="fa-solid fa-clock mr-2 text-brand-teal"></i>Week 2 of 15</span>
+                    </div>
+                </section>
+
+                <!-- Slide 2: Agenda -->
+                <section class="slide-step flex-col" data-title="2. Lecture Agenda">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-6 border-l-4 border-brand-orange pl-4 font-display">Today's Agenda</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-3">
+                                <span class="bg-brand-teal/20 text-brand-orange font-mono rounded px-2 py-0.5 text-xs font-bold">Part A</span>
+                                <div>
+                                    <h4 class="text-slate-200 font-semibold text-sm">Fundamentals of Data Abstraction</h4>
+                                    <p class="text-slate-400 text-xs">Why we model data and the Database Life Cycle.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="bg-brand-teal/20 text-brand-orange font-mono rounded px-2 py-0.5 text-xs font-bold">Part B</span>
+                                <div>
+                                    <h4 class="text-slate-200 font-semibold text-sm">ER Model Building Blocks</h4>
+                                    <p class="text-slate-400 text-xs">Entities, Attributes (types, keys), and Relationships.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="space-y-3">
+                            <div class="flex items-start gap-3">
+                                <span class="bg-brand-teal/20 text-brand-orange font-mono rounded px-2 py-0.5 text-xs font-bold">Part C</span>
+                                <div>
+                                    <h4 class="text-slate-200 font-semibold text-sm">Advanced Structural Constraints</h4>
+                                    <p class="text-slate-400 text-xs">Mapping cardinalities, weak entities, and participation.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <span class="bg-brand-teal/20 text-brand-orange font-mono rounded px-2 py-0.5 text-xs font-bold">Part D</span>
+                                <div>
+                                    <h4 class="text-slate-200 font-semibold text-sm">MySQL ERD Implementation</h4>
+                                    <p class="text-slate-400 text-xs">Crow's Foot notation, Workbench design rules, & practical case study.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 3: What is Data Modeling? -->
+                <section class="slide-step flex-col" data-title="3. What is Data Modeling?">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">What is Data Modeling?</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-sm md:text-base text-slate-300">
+                            <p>
+                                **Data Modeling** is the iterative process of creating a visual blueprint of real-world organizational data requirements.
+                            </p>
+                            <p class="bg-brand-slate p-4 rounded-xl border border-brand-teal/10 text-xs font-mono text-brand-teal">
+                                <span class="text-brand-orange">Goal:</span> To represent data semantics, structural associations, and business integrity rules clearly without reference to physical storage structures.
+                            </p>
+                            <p>
+                                It bridges the gap between non-technical stakeholders and system engineers.
+                            </p>
+                        </div>
+                        <div class="bg-brand-slate p-6 rounded-2xl border border-brand-teal/20 space-y-4">
+                            <h4 class="text-xs font-bold text-brand-orange uppercase tracking-wider">The Analogy</h4>
+                            <div class="flex items-center gap-4 text-slate-300">
+                                <i class="fa-solid fa-drafting-compass text-3xl text-brand-teal"></i>
+                                <p class="text-xs">Just as an architect draws blueprints before pouring concrete, a DB Engineer designs an ERD before generating SQL tables.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 4: Database Design Life Cycle -->
+                <section class="slide-step flex-col" data-title="4. Database Life Cycle (DBLC)">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Database Development Life Cycle</h2>
+                    <p class="text-xs md:text-sm text-slate-400 mb-6">Where does Data Modeling fit in the development journey?</p>
+                    <div class="grid grid-cols-4 gap-4 text-center">
+                        <div class="bg-brand-slate/60 p-4 rounded-xl border border-brand-teal/10">
+                            <div class="text-brand-orange font-bold text-lg font-mono mb-2">01</div>
+                            <h4 class="text-slate-200 font-semibold text-xs mb-1">Requirements Analysis</h4>
+                            <p class="text-[10px] text-slate-400">Interviews with clients, user stories, business rules documents.</p>
+                        </div>
+                        <div class="bg-brand-slate p-4 rounded-xl border-2 border-brand-teal">
+                            <div class="text-brand-orange font-bold text-lg font-mono mb-2">02</div>
+                            <h4 class="text-slate-200 font-semibold text-xs mb-1">Conceptual Design</h4>
+                            <p class="text-[10px] text-slate-400">High-level semantic models (ERDs). System independent.</p>
+                        </div>
+                        <div class="bg-brand-slate/60 p-4 rounded-xl border border-brand-teal/10">
+                            <div class="text-brand-orange font-bold text-lg font-mono mb-2">03</div>
+                            <h4 class="text-slate-200 font-semibold text-xs mb-1">Logical Design</h4>
+                            <p class="text-[10px] text-slate-400">Mapping ERDs to Relational tables, Normalization.</p>
+                        </div>
+                        <div class="bg-brand-slate/60 p-4 rounded-xl border border-brand-teal/10">
+                            <div class="text-brand-orange font-bold text-lg font-mono mb-2">04</div>
+                            <h4 class="text-slate-200 font-semibold text-xs mb-1">Physical Implementation</h4>
+                            <p class="text-[10px] text-slate-400">Writing SQL code, choosing engine configurations, tuning indexes.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 5: Abstraction & Schema Levels -->
+                <section class="slide-step flex-col" data-title="5. Data Abstraction">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Levels of Data Abstraction</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-sm text-slate-300">
+                            <p>Data Abstraction helps isolate distinct development layers to manage architectural change efficiently.</p>
+                            <div class="space-y-2">
+                                <div class="bg-brand-slate p-3 rounded-lg border-l-4 border-brand-teal">
+                                    <h4 class="font-bold text-white text-xs">Conceptual Schema (Our Target)</h4>
+                                    <p class="text-[11px] text-slate-400">Captures the global logical vision of the database without referencing database engines or filesystems.</p>
+                                </div>
+                                <div class="bg-brand-slate p-3 rounded-lg border-l-4 border-slate-500">
+                                    <h4 class="font-bold text-slate-300 text-xs">Physical Schema</h4>
+                                    <p class="text-[11px] text-slate-500">Specific engine configs (e.g., InnoDB vs. MyISAM in MySQL, cluster layouts).</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-center">
+                            <svg viewBox="0 0 200 200" class="w-48 h-48">
+                                <rect x="30" y="10" width="140" height="30" rx="6" fill="#003b49" stroke="#00758f" stroke-width="1.5"/>
+                                <text x="100" y="28" fill="#fff" font-size="10" text-anchor="middle" font-family="sans-serif">External Views</text>
+                                
+                                <path d="M100 40 L100 60" stroke="#f29111" stroke-width="2" marker-end="url(#arrow)"/>
+                                
+                                <rect x="20" y="60" width="160" height="40" rx="6" fill="#00758f" stroke="#fff" stroke-width="2"/>
+                                <text x="100" y="80" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif">CONCEPTUAL SCHEMA</text>
+                                <text x="100" y="93" fill="#f29111" font-size="9" text-anchor="middle" font-family="sans-serif">(ER Diagrams)</text>
+                                
+                                <path d="M100 100 L100 120" stroke="#f29111" stroke-width="2"/>
+                                
+                                <rect x="30" y="120" width="140" height="30" rx="6" fill="#003b49" stroke="#00758f" stroke-width="1.5"/>
+                                <text x="100" y="138" fill="#fff" font-size="10" text-anchor="middle" font-family="sans-serif">Internal Physical Design</text>
+                            </svg>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 6: Introduction to ER Model -->
+                <section class="slide-step flex-col" data-title="6. The ER Model">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">The Entity-Relationship (ER) Model</h2>
+                    <p class="text-sm text-slate-300 mb-6">
+                        Introduced by **Peter Chen** in 1976, the ER Model is the semantic standard for describing and designing database systems.
+                    </p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="bg-brand-slate p-5 rounded-xl border border-brand-teal/20 text-center">
+                            <div class="w-12 h-12 bg-brand-teal/20 rounded-full flex items-center justify-center mx-auto mb-3 text-brand-orange text-lg font-bold">1</div>
+                            <h4 class="text-slate-200 font-bold text-sm mb-1">Entities</h4>
+                            <p class="text-xs text-slate-400">Object classes that hold data (e.g., Customers, Products).</p>
+                        </div>
+                        <div class="bg-brand-slate p-5 rounded-xl border border-brand-teal/20 text-center">
+                            <div class="w-12 h-12 bg-brand-teal/20 rounded-full flex items-center justify-center mx-auto mb-3 text-brand-orange text-lg font-bold">2</div>
+                            <h4 class="text-slate-200 font-bold text-sm mb-1">Attributes</h4>
+                            <p class="text-xs text-slate-400">Descriptive features of an entity (e.g., Name, Price).</p>
+                        </div>
+                        <div class="bg-brand-slate p-5 rounded-xl border border-brand-teal/20 text-center">
+                            <div class="w-12 h-12 bg-brand-teal/20 rounded-full flex items-center justify-center mx-auto mb-3 text-brand-orange text-lg font-bold">3</div>
+                            <h4 class="text-slate-200 font-bold text-sm mb-1">Relationships</h4>
+                            <p class="text-xs text-slate-400">Logical connections between entities (e.g., Purchases).</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 7: Entities & Entity Sets -->
+                <section class="slide-step flex-col" data-title="7. Entities & Entity Sets">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Entities & Entity Sets</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-sm text-slate-300">
+                            <p>
+                                * **Entity:** A specific, identifiable real-world object or concept.
+                                * **Entity Set:** A collection of similar entities (essentially, a structural database "class").
+                            </p>
+                            <div class="border-l-2 border-brand-teal pl-4 space-y-2">
+                                <p class="text-xs">
+                                    <span class="text-brand-orange font-semibold">Physical Entities:</span> A student (e.g., <em>"Alice Smith"</em>), an inventory item, or a physical retail store.
+                                </p>
+                                <p class="text-xs">
+                                    <span class="text-brand-orange font-semibold">Conceptual Entities:</span> A university course enrollment, a job department, or an account transaction.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="bg-brand-slate p-6 rounded-xl border border-brand-teal/20">
+                            <h4 class="text-xs font-bold text-brand-orange uppercase tracking-wider mb-4">Chen Notation representation</h4>
+                            <div class="border border-slate-500 bg-brand-navy p-4 rounded flex justify-center items-center h-28">
+                                <div class="border-2 border-brand-orange px-8 py-3 bg-brand-teal/20 text-white font-bold font-display text-sm tracking-widest uppercase">
+                                    STUDENT
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-2 text-center">An entity set is represented as a plain rectangle in Chen Notation.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 8: Attributes Introduction -->
+                <section class="slide-step flex-col" data-title="8. Attributes">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Attributes: Descriptive Blocks</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-sm text-slate-300">
+                            <p>
+                                Attributes represent the discrete properties or data structures of an Entity Set.
+                            </p>
+                            <p>
+                                In physical implementation, an Entity Set translates to a **Table**, and each Attribute becomes a **Column** (field).
+                            </p>
+                            <p class="text-xs text-slate-400">
+                                Attributes can be simple, composite, single-valued, multi-valued, stored, or derived. Let's study each carefully.
+                            </p>
+                        </div>
+                        <div class="bg-brand-slate p-6 rounded-xl border border-brand-teal/20 flex flex-col items-center">
+                            <svg viewBox="0 0 240 120" class="w-64 h-32">
+                                <rect x="70" y="40" width="100" height="40" fill="#003b49" stroke="#00758f" stroke-width="2"/>
+                                <text x="120" y="65" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">STUDENT</text>
+                                
+                                <ellipse cx="120" cy="15" rx="35" ry="12" fill="#003b49" stroke="#f29111" stroke-dasharray="0" stroke-width="1.5"/>
+                                <text x="120" y="19" fill="#fff" font-size="9" text-anchor="middle" font-family="sans-serif">Name</text>
+                                <line x1="120" y1="27" x2="120" y2="40" stroke="#00758f" stroke-width="1.5"/>
+
+                                <ellipse cx="40" cy="60" rx="30" ry="12" fill="#003b49" stroke="#f29111" stroke-width="1.5"/>
+                                <text x="40" y="64" fill="#fff" font-size="9" text-anchor="middle" font-family="sans-serif">ID</text>
+                                <line x1="70" y1="60" x2="70" y2="60" stroke="#00758f" stroke-width="1.5"/>
+                            </svg>
+                            <p class="text-[10px] text-slate-400 text-center">In Chen notation, attributes are ovals linked directly to their entity.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 9: Simple vs Composite Attributes -->
+                <section class="slide-step flex-col" data-title="9. Composite Attributes">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Simple vs. Composite Attributes</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-brand-slate p-6 rounded-xl border border-brand-teal/20">
+                            <h3 class="text-white font-bold text-base mb-2">Simple (Atomic)</h3>
+                            <p class="text-xs text-slate-300 mb-4">Cannot be divided into smaller, independent components.</p>
+                            <div class="bg-brand-navy p-3 rounded text-xs font-mono text-brand-orange">
+                                Examples: ID, Price, DateOfBirth
+                            </div>
+                        </div>
+                        <div class="bg-brand-slate p-6 rounded-xl border border-brand-teal/20">
+                            <h3 class="text-white font-bold text-base mb-2">Composite</h3>
+                            <p class="text-xs text-slate-300 mb-4">Can be split into sub-attributes with their own distinct meanings.</p>
+                            <div class="bg-brand-navy p-3 rounded text-xs font-mono text-brand-teal">
+                                Example: Address<br>
+                                <span class="text-slate-400">├── Street</span><br>
+                                <span class="text-slate-400">├── City</span><br>
+                                <span class="text-slate-400">└── ZipCode</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-4 bg-brand-slate p-3 rounded-lg text-center">
+                        <span class="text-brand-orange font-bold">MySQL Implementation tip:</span> MySQL databases do not support composite columns natively. We map composite attributes by creating separate atomic columns (e.g., <code class="text-brand-orange">address_street</code>, <code class="text-brand-orange">address_city</code>).
+                    </p>
+                </section>
+
+                <!-- Slide 10: Single vs Multi-valued Attributes -->
+                <section class="slide-step flex-col" data-title="10. Multi-valued Attributes">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Single vs. Multi-Valued Attributes</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-sm text-slate-300">
+                            <p>
+                                * **Single-valued:** Only one value per record. (e.g., A student can only have one `NationalID`).
+                                * **Multi-valued:** Can contain multiple values for the same instance. (e.g., A student might have multiple `PhoneNumbers` or `Skills`).
+                            </p>
+                            <p class="bg-brand-slate p-3 rounded border border-brand-orange/30 text-xs text-slate-400">
+                                <span class="text-brand-orange font-bold">Relational Constraint:</span> Multi-valued columns break 1st Normal Form (1NF) in MySQL. Instead of placing multiple items in one cell, we must model them as a separate child table linked with a Foreign Key.
+                            </p>
+                        </div>
+                        <div class="bg-brand-slate p-6 rounded-xl border border-brand-teal/20 text-center">
+                            <h4 class="text-xs font-bold text-brand-orange uppercase tracking-wider mb-4">Chen Notation (Double Oval)</h4>
+                            <div class="flex justify-center items-center h-28">
+                                <div class="relative w-44 h-16 rounded-full border-2 border-brand-teal flex items-center justify-center p-1 bg-brand-navy">
+                                    <div class="w-full h-full rounded-full border-2 border-brand-orange flex items-center justify-center">
+                                        <span class="text-xs font-mono font-bold text-white">PhoneNumbers</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 11: Stored vs Derived Attributes -->
+                <section class="slide-step flex-col" data-title="11. Derived Attributes">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Stored vs. Derived Attributes</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-brand-slate p-6 rounded-xl border border-brand-teal/20 space-y-3">
+                            <h3 class="text-white font-bold text-base flex items-center gap-2">
+                                <i class="fa-solid fa-hdd text-brand-teal"></i> Stored Attribute
+                            </h3>
+                            <p class="text-xs text-slate-300">
+                                Physical values saved in memory tables on the disk.
+                            </p>
+                            <p class="text-xs font-mono text-brand-orange">
+                                Example: DateOfBirth = "2006-06-15"
+                            </p>
+                        </div>
+                        <div class="bg-brand-slate p-6 rounded-xl border border-brand-teal/20 space-y-3">
+                            <h3 class="text-white font-bold text-base flex items-center gap-2">
+                                <i class="fa-solid fa-calculator text-brand-orange"></i> Derived Attribute
+                            </h3>
+                            <p class="text-xs text-slate-300">
+                                Calculated dynamically from stored data when queried. Not stored on disk.
+                            </p>
+                            <p class="text-xs font-mono text-brand-teal">
+                                Example: Age = CurrentDate - DateOfBirth
+                            </p>
+                        </div>
+                    </div>
+                    <div class="mt-4 bg-brand-slate p-3 rounded-lg border border-brand-teal/20 text-xs">
+                        <span class="text-brand-teal font-bold">MySQL Feature Integration:</span> Modern MySQL supports **Generated Columns** (also called virtual columns) to define derived fields easily using <code class="text-brand-orange">GENERATED ALWAYS AS (expression)</code>.
+                    </div>
+                </section>
+
+                <!-- Slide 12: Keys & Identification -->
+                <section class="slide-step flex-col" data-title="12. Key Attributes">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Key Attributes</h2>
+                    <p class="text-sm text-slate-300 mb-4">Keys serve to uniquely identify entity instances within a set.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-brand-slate p-4 rounded-xl border border-brand-teal/20">
+                            <h4 class="text-white font-bold text-xs mb-1">Super Key</h4>
+                            <p class="text-[11px] text-slate-400">Any set of one or more attributes that can uniquely identify a row.</p>
+                        </div>
+                        <div class="bg-brand-slate p-4 rounded-xl border border-brand-teal/20">
+                            <h4 class="text-white font-bold text-xs mb-1">Candidate Key</h4>
+                            <p class="text-[11px] text-slate-400">A minimal super key with no redundant attributes (e.g., Email vs StudentID).</p>
+                        </div>
+                        <div class="bg-brand-slate p-4 rounded-xl border border-brand-teal/20">
+                            <h4 class="text-white font-bold text-xs mb-1">Primary Key (PK)</h4>
+                            <p class="text-[11px] text-slate-400">The chosen candidate key selected to uniquely represent the entity (represented with an underlined label in ERDs).</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-3 bg-brand-navy border border-brand-orange/30 rounded text-xs text-center">
+                        <strong class="text-brand-orange">Primary Key Rule:</strong> Must be non-null and absolutely constant over time.
+                    </div>
+                </section>
+
+                <!-- Slide 13: Relationships -->
+                <section class="slide-step flex-col" data-title="13. Relationships">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Relationships & Relationship Sets</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-sm text-slate-300">
+                            <p>
+                                * **Relationship:** A semantic connection or association between entity instances.
+                                * **Relationship Set:** A collection of identical relationships between two or more entity sets.
+                            </p>
+                            <p class="bg-brand-slate p-3 rounded text-xs text-slate-400">
+                                In Chen notation, relationships are represented as **diamonds** connected via solid lines to the corresponding entity rectangles.
+                            </p>
+                        </div>
+                        <div class="bg-brand-slate p-6 rounded-xl border border-brand-teal/20">
+                            <svg viewBox="0 0 320 120" class="w-full h-32">
+                                <rect x="10" y="40" width="80" height="40" fill="#003b49" stroke="#00758f" stroke-width="2"/>
+                                <text x="50" y="65" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="sans-serif">STUDENT</text>
+                                
+                                <line x1="90" y1="60" x2="130" y2="60" stroke="#f29111" stroke-width="1.5"/>
+                                
+                                <polygon points="170,30 210,60 170,90 130,60" fill="#003b49" stroke="#f29111" stroke-width="2"/>
+                                <text x="170" y="64" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle" font-family="sans-serif">ENROLLS</text>
+                                
+                                <line x1="210" y1="60" x2="250" y2="60" stroke="#f29111" stroke-width="1.5"/>
+
+                                <rect x="250" y="40" width="60" height="40" fill="#003b49" stroke="#00758f" stroke-width="2"/>
+                                <text x="280" y="65" fill="#fff" font-size="10" font-weight="bold" text-anchor="middle" font-family="sans-serif">COURSE</text>
+                            </svg>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 14: Degree of Relationship -->
+                <section class="slide-step flex-col" data-title="14. Relationship Degrees">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Degree of a Relationship</h2>
+                    <p class="text-sm text-slate-400 mb-4">The number of participating entity sets in a relationship.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-brand-slate p-4 rounded-xl border border-brand-teal/20 text-center">
+                            <h4 class="text-brand-orange font-bold text-sm mb-2">Unary (Recursive)</h4>
+                            <p class="text-xs text-slate-300">An entity relates to itself.</p>
+                            <span class="text-[11px] font-mono text-slate-500">Example: Employee (Manager) supervises Employee</span>
+                        </div>
+                        <div class="bg-brand-slate p-4 rounded-xl border border-brand-teal/20 text-center">
+                            <h4 class="text-brand-orange font-bold text-sm mb-2">Binary (Most Common)</h4>
+                            <p class="text-xs text-slate-300">Two entity sets participate.</p>
+                            <span class="text-[11px] font-mono text-slate-500">Example: Student registers for Course</span>
+                        </div>
+                        <div class="bg-brand-slate p-4 rounded-xl border border-brand-teal/20 text-center">
+                            <h4 class="text-brand-orange font-bold text-sm mb-2">Ternary</h4>
+                            <p class="text-xs text-slate-300">Three entities participate simultaneously.</p>
+                            <span class="text-[11px] font-mono text-slate-500">Example: Doctor prescribes Medicine to Patient</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 15: Mapping Cardinalities -->
+                <section class="slide-step flex-col" data-title="15. Mapping Cardinality">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Mapping Cardinality</h2>
+                    <p class="text-sm text-slate-300 mb-4">Defines the maximum number of entity instances that can be linked to another through a relationship.</p>
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div class="bg-brand-slate p-4 rounded-xl border border-brand-teal/20">
+                            <div class="text-brand-orange font-bold text-lg mb-1">1 : 1</div>
+                            <h4 class="text-slate-200 font-semibold text-xs mb-1">One-to-One</h4>
+                            <p class="text-[10px] text-slate-400">Example: Store has Manager. Represented using foreign key uniqueness in MySQL.</p>
+                        </div>
+                        <div class="bg-brand-slate p-4 rounded-xl border border-brand-teal/20">
+                            <div class="text-brand-orange font-bold text-lg mb-1">1 : N</div>
+                            <h4 class="text-slate-200 font-semibold text-xs mb-1">One-to-Many</h4>
+                            <p class="text-[10px] text-slate-400">Example: Customer places Orders. Foreign Key is placed in the 'Many' child table.</p>
+                        </div>
+                        <div class="bg-brand-slate p-4 rounded-xl border border-brand-teal/20 text-center">
+                            <div class="text-brand-orange font-bold text-lg mb-1">M : N</div>
+                            <h4 class="text-slate-200 font-semibold text-xs mb-1">Many-to-Many</h4>
+                            <p class="text-[10px] text-slate-400">Example: Student joins Courses. Requires a **Bridge/Junction table** in MySQL.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 16: Participation Constraints -->
+                <section class="slide-step flex-col" data-title="16. Participation Constraints">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Participation Constraints</h2>
+                    <p class="text-sm text-slate-300 mb-4">Specifies whether an entity instance *must* exist to be linked in a relationship set.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-brand-slate p-5 rounded-xl border border-brand-teal/20">
+                            <h4 class="text-brand-orange font-bold text-sm mb-2">Total Participation (Mandatory)</h4>
+                            <p class="text-xs text-slate-300 mb-3">Every instance of the entity must participate in the relationship.</p>
+                            <span class="text-[11px] font-mono bg-brand-navy p-1.5 rounded block text-center text-slate-400">Rule: Foreign key in table cannot be NULL.</span>
+                        </div>
+                        <div class="bg-brand-slate p-5 rounded-xl border border-brand-teal/20">
+                            <h4 class="text-brand-orange font-bold text-sm mb-2">Partial Participation (Optional)</h4>
+                            <p class="text-xs text-slate-300 mb-3">Some instances can exist without participating in the relationship.</p>
+                            <span class="text-[11px] font-mono bg-brand-navy p-1.5 rounded block text-center text-slate-400">Rule: Foreign key is NULLABLE in MySQL.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 17: Attributes on Relationships -->
+                <section class="slide-step flex-col" data-title="17. Relationship Attributes">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Attributes on Relationships</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-sm text-slate-300">
+                            <p>Relationships themselves can house attributes. This typically occurs in **Many-to-Many** scenarios.</p>
+                            <p class="bg-brand-slate p-4 rounded border-l-4 border-brand-orange text-xs text-slate-400">
+                                When mapped to physical tables, relationship attributes are integrated directly as columns inside the resulting **Bridge/Junction table**.
+                            </p>
+                        </div>
+                        <div class="bg-brand-slate p-6 rounded-xl border border-brand-teal/20">
+                            <svg viewBox="0 0 300 150" class="w-full h-36">
+                                <rect x="10" y="10" width="70" height="30" fill="#003b49" stroke="#00758f" stroke-width="1.5"/>
+                                <text x="45" y="28" fill="#fff" font-size="9" text-anchor="middle" font-family="sans-serif">Employee</text>
+                                
+                                <polygon points="150,10 180,30 150,50 120,30" fill="#003b49" stroke="#f29111" stroke-width="1.5"/>
+                                <text x="150" y="33" fill="#fff" font-size="8" text-anchor="middle" font-family="sans-serif">Works_On</text>
+                                
+                                <rect x="220" y="10" width="70" height="30" fill="#003b49" stroke="#00758f" stroke-width="1.5"/>
+                                <text x="255" y="28" fill="#fff" font-size="9" text-anchor="middle" font-family="sans-serif">Project</text>
+                                
+                                <line x1="80" y1="25" x2="120" y2="25" stroke="#00758f"/>
+                                <line x1="180" y1="25" x2="220" y2="25" stroke="#00758f"/>
+                                
+                                <ellipse cx="150" cy="110" rx="30" ry="12" fill="#003b49" stroke="#f29111" stroke-dasharray="0" stroke-width="1.5"/>
+                                <text x="150" y="113" fill="#fff" font-size="8" text-anchor="middle" font-family="sans-serif">HoursWorked</text>
+                                <line x1="150" y1="50" x2="150" y2="98" stroke="#f29111" stroke-dasharray="3,3"/>
+                            </svg>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 18: Weak Entities -->
+                <section class="slide-step flex-col" data-title="18. Weak Entities">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Weak Entities</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-3 text-sm text-slate-300">
+                            <p>An entity set that **does not possess its own primary key** and cannot exist without an owner entity is called a **Weak Entity**.</p>
+                            <p>
+                                * **Identifying Relationship:** The relationship linking the owner with the weak entity.
+                                * **Partial Key (Discriminator):** Used to differentiate weak entities sharing the same owner.
+                            </p>
+                            <p class="text-xs text-brand-orange font-mono bg-brand-slate p-2 rounded">
+                                Example: Dependents (children) of an Employee.
+                            </p>
+                        </div>
+                        <div class="bg-brand-slate p-6 rounded-xl border border-brand-teal/20 text-center">
+                            <h4 class="text-xs font-bold text-brand-orange uppercase tracking-wider mb-2">Chen Notation Representation</h4>
+                            <div class="flex justify-center items-center h-28">
+                                <div class="border-4 border-brand-teal bg-brand-navy px-6 py-3 border-double">
+                                    <span class="text-xs font-mono font-bold text-white">DEPENDENT</span>
+                                </div>
+                            </div>
+                            <p class="text-[10px] text-slate-400 mt-2">Represented using double-lined rectangles and double-lined relationship diamonds.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 19: Enhanced ER (EER) Generalization -->
+                <section class="slide-step flex-col" data-title="19. EER Specialization">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">EER: Specialization & Generalization</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-sm text-slate-300">
+                            <p>Supports inheritance logic inside DB architecture.</p>
+                            <p>
+                                * **Generalization (Bottom-up):** Combining multiple specific entities to build a generalized parent.
+                                * **Specialization (Top-down):** Breaking a parent entity into specialized subclasses.
+                            </p>
+                            <p class="text-xs bg-brand-slate p-2.5 rounded text-slate-400 border-l-2 border-brand-orange">
+                                <span class="text-brand-orange font-bold">SQL Implementation Note:</span> Translates into subclass tables with primary keys that double as Foreign Keys linking back to the superclass table.
+                            </p>
+                        </div>
+                        <div class="bg-brand-slate p-4 rounded-xl border border-brand-teal/20 text-center text-xs">
+                            <div class="bg-brand-navy p-2 rounded mb-2 border border-brand-teal">
+                                <strong>Superclass:</strong> EMPLOYEE
+                            </div>
+                            <div class="text-brand-orange py-1">↓ (IS-A)</div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-brand-navy p-2 rounded border border-brand-teal/50">Salaried</div>
+                                <div class="bg-brand-navy p-2 rounded border border-brand-teal/50">Hourly</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 20: Generalization Constraints -->
+                <section class="slide-step flex-col" data-title="20. Specialization Rules">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Specialization Constraints</h2>
+                    <p class="text-sm text-slate-400 mb-4">How we regulate subclasses behavior using design rules:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-brand-slate p-5 rounded-xl border border-brand-teal/20 space-y-2">
+                            <h4 class="text-brand-orange font-bold text-sm">Disjointness Constraints</h4>
+                            <p class="text-xs text-slate-300">
+                                * **Disjoint (d):** An instance can belong to at most one subclass. (e.g., Car OR Truck).
+                                * **Overlapping (o):** An instance can belong to multiple subclasses simultaneously. (e.g., Student AND Employee).
+                            </p>
+                        </div>
+                        <div class="bg-brand-slate p-5 rounded-xl border border-brand-teal/20 space-y-2">
+                            <h4 class="text-brand-orange font-bold text-sm">Completeness Constraints</h4>
+                            <p class="text-xs text-slate-300">
+                                * **Total (double line):** An instance must belong to at least one subclass.
+                                * **Partial (single line):** An instance is allowed to reside purely in the superclass tier.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 21: Aggregation -->
+                <section class="slide-step flex-col" data-title="21. Aggregation">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Aggregation in EER</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                        <div class="space-y-4 text-sm text-slate-300">
+                            <p>Used when we need to model a relationship between another **relationship** and an **entity set**.</p>
+                            <p>
+                                Instead of connecting relationship diamonds together (which is syntactically invalid in basic ER modeling), we abstract the relationship and its connected entities inside a conceptual boundary.
+                            </p>
+                            <p class="text-xs font-mono text-brand-orange">
+                                Solution: The inner relationship is treated as a single compound entity box.
+                            </p>
+                        </div>
+                        <div class="bg-brand-slate p-4 rounded-xl border border-brand-teal/20">
+                            <div class="border border-brand-orange/50 p-3 bg-brand-navy rounded-lg relative">
+                                <span class="absolute -top-2.5 left-3 bg-brand-slate px-2 text-[9px] text-brand-orange font-bold uppercase tracking-wider">Aggregation Set</span>
+                                <div class="flex justify-between items-center gap-2 text-[10px]">
+                                    <div class="bg-brand-slate p-1 rounded border border-brand-teal">Job Interview</div>
+                                    <div class="text-brand-orange">↔</div>
+                                    <div class="bg-brand-slate p-1 rounded border border-brand-teal">Candidate</div>
+                                </div>
+                            </div>
+                            <div class="text-center py-2 text-xs">↓ Relates To</div>
+                            <div class="bg-brand-navy p-2 rounded text-center text-xs border border-brand-teal">
+                                Specific Department Location
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 22: ERD Notations comparison -->
+                <section class="slide-step flex-col" data-title="22. Notation Varieties">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Chen vs. Crow's Foot Notation</h2>
+                    <p class="text-sm text-slate-400 mb-4">Different visual languages for database schema design:</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-brand-slate p-4 rounded-xl border border-brand-teal/20">
+                            <h4 class="text-brand-teal font-bold text-xs mb-2">Chen Notation (Academic Standard)</h4>
+                            <p class="text-[11px] text-slate-300">Uses geometric shapes (rectangles, diamonds, ovals). Highly semantic but occupies vast visual real estate on complex maps.</p>
+                        </div>
+                        <div class="bg-brand-slate p-4 rounded-xl border-2 border-brand-orange">
+                            <h4 class="text-brand-orange font-bold text-xs mb-2">Crow's Foot Notation (MySQL Workbench)</h4>
+                            <p class="text-[11px] text-slate-300">Focuses directly on table shapes with keys/attributes inside. Employs lines with split ends (crow's feet) to represent cardinalities.</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 p-2 bg-brand-navy border border-brand-teal/30 rounded text-center text-xs">
+                        We prioritize **Crow's Foot Notation** since it maps directly to physical MySQL designs.
+                    </div>
+                </section>
+
+                <!-- Slide 23: E-Commerce Case Study -->
+                <section class="slide-step flex-col" data-title="23. Case Study">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Case Study: E-Commerce Platform</h2>
+                    <p class="text-xs text-slate-400 mb-3">Let's extract semantic entities and relationships from this client description:</p>
+                    <div class="bg-brand-slate p-4 rounded-xl border border-brand-teal/20 text-xs text-slate-300 space-y-2">
+                        <p>
+                            <em>"Our customers register with an email and billing address. They place multiple orders over time. Each order contains one or more catalog products. Employees manage product inventories."</em>
+                        </p>
+                        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-brand-teal/10 font-mono text-[10px]">
+                            <div class="bg-brand-navy p-1.5 rounded"><span class="text-brand-orange">Entities:</span> Customer, Order, Product</div>
+                            <div class="bg-brand-navy p-1.5 rounded"><span class="text-brand-orange">Relationships:</span> Customer-Places-Order, Order-Contains-Product</div>
+                            <div class="bg-brand-navy p-1.5 rounded"><span class="text-brand-orange">M:N Bridge:</span> OrderDetails (Contains)</div>
+                        </div>
+                    </div>
+                    <div>
+                        <a href="e_commerce_erd_case_study_solution.html" target="_blank" rel="noopener noreferrer"> -> Solution</a>
+                    </div>
+                </section>
+
+                <!-- Slide 24: Common Pitfalls -->
+                <section class="slide-step flex-col" data-title="24. Common Pitfalls">
+                    <h2 class="text-2xl md:text-3xl font-bold text-white mb-4 border-l-4 border-brand-orange pl-4 font-display">Common ERD Design Pitfalls</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-brand-slate p-5 rounded-xl border border-brand-teal/20 space-y-2">
+                            <h4 class="text-brand-orange font-bold text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Fan Traps
+                            </h4>
+                            <p class="text-xs text-slate-300">
+                                Occurs when relationships are structured in a way that creates ambiguity about how certain entity instances connect.
+                            </p>
+                        </div>
+                        <div class="bg-brand-slate p-5 rounded-xl border border-brand-teal/20 space-y-2">
+                            <h4 class="text-brand-orange font-bold text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-triangle-exclamation"></i> Redundant Relationships
+                            </h4>
+                            <p class="text-xs text-slate-300">
+                                Having multiple paths linking identical entity sets when a single path is sufficient to extract the context.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Slide 25: Summary & Next Week -->
+                <section class="slide-step flex-col text-center" data-title="25. Week Wrap-up">
+                    <h2 class="text-3xl md:text-4xl font-bold text-white mb-4 font-display">Week 2 Summary</h2>
+                    <p class="text-slate-300 max-w-2xl mx-auto text-sm md:text-base mb-6">
+                        You have mastered the foundational vocabulary of Conceptual Data Modeling. We can now transform raw client requirements into semantic ERDs.
+                    </p>
+                    <div class="bg-brand-slate/60 p-4 rounded-xl border border-brand-orange/30 max-w-lg mx-auto text-xs text-slate-400">
+                        <p class="text-brand-orange font-bold mb-1">Preview of Week 3:</p>
+                        We will study the exact algorithm to map your conceptual ER Diagrams directly into physical **MySQL Table Schemas**.
+                    </div>
+                </section>
+
+            </div>
+
+            <!-- Bottom Slide Footer Actions & Progress Indicator -->
+            <footer class="mt-8 pt-4 border-t border-brand-teal/20 flex flex-col md:flex-row justify-between items-center gap-4 z-10">
+                
+                <!-- Slide Counter & Progress -->
+                <div class="flex items-center gap-4 w-full md:w-auto justify-between md:justify-start">
+                    <div class="text-xs font-mono text-slate-400">
+                        Slide <span id="current-slide" class="text-brand-orange font-bold">1</span> of <span id="total-slides">25</span>
+                    </div>
+                    <div class="w-32 bg-brand-slate h-2 rounded-full overflow-hidden border border-brand-teal/20">
+                        <div id="progress-bar" class="bg-gradient-to-r from-brand-teal to-brand-orange h-full w-[4%] transition-all duration-300"></div>
+                    </div>
+                </div>
+
+                <!-- Control Buttons -->
+                <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+                    <button onclick="toggleDirectory()" class="lg:hidden bg-brand-slate hover:bg-brand-teal/20 border border-brand-teal/30 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-map"></i> Map
+                    </button>
+                    <button onclick="prevSlide()" class="bg-brand-slate hover:bg-brand-teal/20 border border-brand-teal/30 p-2.5 rounded-lg text-slate-200 hover:text-white transition-all">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    <button onclick="nextSlide()" class="bg-brand-slate hover:bg-brand-teal/20 border border-brand-teal/30 p-2.5 rounded-lg text-slate-200 hover:text-white transition-all">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </footer>
+
+        </div>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="bg-brand-navy border-t border-brand-teal/30 py-3 text-center text-xs text-slate-400 z-10">
+        © 2026 Academic DBMS Lecture Series. All Rights Reserved. Fully Compatible with MySQL Standards.
+    </footer>
+
+    <!-- Interactive Logic Controller -->
+    <script>
+        const slides = document.querySelectorAll('.slide-step');
+        const totalSlidesEl = document.getElementById('total-slides');
+        const currentSlideEl = document.getElementById('current-slide');
+        const progressBar = document.getElementById('progress-bar');
+        const directoryList = document.getElementById('directory-list');
+        const slideDirectory = document.getElementById('slide-directory');
+        
+        let currentIdx = 0;
+        totalSlidesEl.textContent = slides.length;
+
+        // Initialize presentation directory mapping
+        function initDirectory() {
+            directoryList.innerHTML = '';
+            slides.forEach((slide, index) => {
+                const title = slide.getAttribute('data-title') || `Slide ${index + 1}`;
+                const btn = document.createElement('button');
+                btn.className = `w-full text-left text-xs px-3 py-2 rounded-lg transition-all flex items-center gap-2 ${
+                    index === currentIdx 
+                    ? 'bg-brand-teal text-white font-semibold shadow' 
+                    : 'text-slate-400 hover:bg-brand-slate hover:text-white'
+                }`;
+                btn.onclick = () => jumpToSlide(index);
+                btn.innerHTML = `
+                    <span class="font-mono ${index === currentIdx ? 'text-white' : 'text-brand-orange'}">${index + 1}</span>
+                    <span class="truncate">${title.split('. ')[1] || title}</span>
+                `;
+                directoryList.appendChild(btn);
+            });
+        }
+
+        // Slide State Updates
+        function updateSlides() {
+            slides.forEach((slide, idx) => {
+                slide.classList.remove('active');
+                if (idx === currentIdx) {
+                    slide.classList.add('active');
+                }
+            });
+            currentSlideEl.textContent = currentIdx + 1;
+            const progressPct = ((currentIdx + 1) / slides.length) * 100;
+            progressBar.style.width = `${progressPct}%`;
+            
+            // Re-render highlight state on map
+            initDirectory();
+        }
+
+        function nextSlide() {
+            if (currentIdx < slides.length - 1) {
+                currentIdx++;
+                updateSlides();
+            }
+        }
+
+        function prevSlide() {
+            if (currentIdx > 0) {
+                currentIdx--;
+                updateSlides();
+            }
+        }
+
+        function jumpToSlide(index) {
+            currentIdx = index;
+            updateSlides();
+            // Close mobile drawer on choice
+            if (window.innerWidth < 1024) {
+                slideDirectory.classList.add('-translate-x-[300px]');
+            }
+        }
+
+        function toggleDirectory() {
+            slideDirectory.classList.toggle('-translate-x-[300px]');
+        }
+
+        // Keyboard navigation events
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Initialize Map
+        initDirectory();
+    </script>
+</body>
+</html>

@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Case Study Solution: E-Commerce ERD</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Poppins', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace']
+                    },
+                    colors: {
+                        brand: {
+                            navy: '#003b49',     /* Deep corporate navy */
+                            teal: '#00758f',     /* Dynamic modern teal */
+                            orange: '#f29111',   /* MySQL warm accent orange */
+                            slate: '#0a252c',    /* Ultra dark slate */
+                            light: '#f8fafc'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-brand-slate text-slate-100 font-sans min-h-screen flex flex-col justify-between">
+
+    <!-- Header Panel -->
+    <header class="bg-brand-navy border-b border-brand-teal/30 px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4 z-10">
+        <div class="flex items-center gap-3">
+            <span class="bg-brand-orange text-white text-xs px-2.5 py-1 rounded-full font-bold uppercase tracking-wider font-display">Week 2 Case Study</span>
+            <div>
+                <h1 class="text-lg font-bold text-white tracking-wide font-display">E-Commerce Schema Reference Solution</h1>
+                <p class="text-xs text-slate-400">Conceptual to Physical Design Transformation</p>
+            </div>
+        </div>
+        
+        <!-- Toggle Tabs -->
+        <div class="flex bg-brand-slate p-1 rounded-lg border border-brand-teal/20">
+            <button onclick="switchTab('crowsfoot')" id="tab-crowsfoot" class="px-4 py-2 rounded-md text-xs font-semibold font-display transition-all bg-brand-teal text-white shadow">
+                <i class="fa-solid fa-diagram-project mr-1.5"></i> Crow's Foot Notation
+            </button>
+            <button onclick="switchTab('chen')" id="tab-chen" class="px-4 py-2 rounded-md text-xs font-semibold font-display transition-all text-slate-400 hover:text-white">
+                <i class="fa-solid fa-circle-nodes mr-1.5"></i> Chen Notation
+            </button>
+            <button onclick="switchTab('ddl')" id="tab-ddl" class="px-4 py-2 rounded-md text-xs font-semibold font-display transition-all text-slate-400 hover:text-white">
+                <i class="fa-solid fa-code mr-1.5"></i> MySQL DDL SQL
+            </button>
+            <!-- <button onclick="switchTab('rubric')" id="tab-rubric" class="px-4 py-2 rounded-md text-xs font-semibold font-display transition-all text-slate-400 hover:text-white">
+                <i class="fa-solid fa-star-half-stroke mr-1.5"></i> Instructor Rubric
+            </button> -->
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <!-- Tab Content Viewport (Left 8 Columns on Large Devices) -->
+        <div class="lg:col-span-8 bg-brand-navy rounded-2xl border border-brand-teal/20 p-6 shadow-2xl relative min-h-[580px] flex flex-col justify-between">
+            
+            <!-- Tab: Crow's Foot Diagram -->
+            <div id="content-crowsfoot" class="tab-pane active flex flex-col justify-between h-full">
+                <div class="mb-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-database text-brand-orange"></i> MySQL Physical Relational Schema
+                    </h3>
+                    <p class="text-xs text-slate-400">Shows how the conceptual ERD maps to normalized tables with data types, keys, and constraints.</p>
+                </div>
+                
+                <!-- Interactive SVG Canvas for Crow's Foot -->
+                <div class="bg-brand-slate/80 border border-brand-teal/10 rounded-xl p-4 overflow-x-auto flex justify-center items-center">
+                    <svg viewBox="0 0 850 500" class="w-full min-w-[750px] h-[380px]" xmlns="http://www.w3.org/2000/svg">
+                        
+                        <!-- Definitions for markers (Crow's feet) -->
+                        <defs>
+                            <marker id="one-to-many" viewBox="0 0 20 20" refX="10" refY="10" markerWidth="8" markerHeight="8" orient="auto">
+                                <circle cx="5" cy="10" r="3" fill="none" stroke="#f29111" stroke-width="2"/>
+                                <line x1="12" y1="3" x2="12" y2="17" stroke="#f29111" stroke-width="2"/>
+                                <line x1="12" y1="10" x2="20" y2="3" stroke="#f29111" stroke-width="2"/>
+                                <line x1="12" y1="10" x2="20" y2="17" stroke="#f29111" stroke-width="2"/>
+                            </marker>
+                            <marker id="one-to-one-start" viewBox="0 0 20 20" refX="10" refY="10" markerWidth="8" markerHeight="8" orient="auto">
+                                <line x1="5" y1="3" x2="5" y2="17" stroke="#00758f" stroke-width="2"/>
+                                <line x1="12" y1="3" x2="12" y2="17" stroke="#00758f" stroke-width="2"/>
+                            </marker>
+                        </defs>
+
+                        <!-- CUSTOMER TABLE -->
+                        <g class="cursor-pointer group" onclick="highlightEntity('customer')">
+                            <rect x="20" y="30" width="200" height="150" rx="8" fill="#003b49" stroke="#00758f" stroke-width="2" class="group-hover:stroke-brand-orange transition-all"/>
+                            <rect x="20" y="30" width="200" height="35" rx="8" fill="#002147"/>
+                            <text x="120" y="52" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">customers</text>
+                            
+                            <!-- Columns -->
+                            <text x="30" y="82" fill="#f29111" font-size="10" font-weight="bold" font-family="monospace">PK</text>
+                            <text x="55" y="82" fill="#fff" font-size="10" font-family="monospace">customer_id [INT]</text>
+                            
+                            <text x="55" y="102" fill="#cbd5e1" font-size="10" font-family="monospace">first_name [VARCHAR]</text>
+                            <text x="55" y="122" fill="#cbd5e1" font-size="10" font-family="monospace">last_name [VARCHAR]</text>
+                            
+                            <text x="30" y="142" fill="#00758f" font-size="10" font-weight="bold" font-family="monospace">UQ</text>
+                            <text x="55" y="142" fill="#cbd5e1" font-size="10" font-family="monospace">email [VARCHAR]</text>
+                            
+                            <text x="55" y="162" fill="#94a3b8" font-size="9" font-family="monospace">... billing_address fields</text>
+                        </g>
+
+                        <!-- ORDER TABLE -->
+                        <g class="cursor-pointer group" onclick="highlightEntity('order')">
+                            <rect x="320" y="30" width="200" height="120" rx="8" fill="#003b49" stroke="#00758f" stroke-width="2" class="group-hover:stroke-brand-orange transition-all"/>
+                            <rect x="320" y="30" width="200" height="35" rx="8" fill="#002147"/>
+                            <text x="420" y="52" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">orders</text>
+                            
+                            <!-- Columns -->
+                            <text x="330" y="82" fill="#f29111" font-size="10" font-weight="bold" font-family="monospace">PK</text>
+                            <text x="355" y="82" fill="#fff" font-size="10" font-family="monospace">order_id [INT]</text>
+                            
+                            <text x="355" y="102" fill="#cbd5e1" font-size="10" font-family="monospace">order_date [DATETIME]</text>
+                            
+                            <text x="330" y="122" fill="#a7f3d0" font-size="10" font-weight="bold" font-family="monospace">FK</text>
+                            <text x="355" y="122" fill="#a7f3d0" font-size="10" font-family="monospace">customer_id [INT]</text>
+                        </g>
+
+                        <!-- ORDER DETAILS BRIDGE TABLE (M:N Solver) -->
+                        <g class="cursor-pointer group" onclick="highlightEntity('order_items')">
+                            <rect x="320" y="270" width="200" height="140" rx="8" fill="#003b49" stroke="#00758f" stroke-width="2" class="group-hover:stroke-brand-orange transition-all"/>
+                            <rect x="320" y="270" width="200" height="35" rx="8" fill="#002147"/>
+                            <text x="420" y="292" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">order_items (Bridge)</text>
+                            
+                            <!-- Columns -->
+                            <text x="330" y="322" fill="#f29111" font-size="10" font-weight="bold" font-family="monospace">PFK</text>
+                            <text x="360" y="322" fill="#a7f3d0" font-size="10" font-family="monospace">order_id [INT]</text>
+                            
+                            <text x="330" y="342" fill="#f29111" font-size="10" font-weight="bold" font-family="monospace">PFK</text>
+                            <text x="360" y="342" fill="#a7f3d0" font-size="10" font-family="monospace">product_id [INT]</text>
+                            
+                            <text x="360" y="362" fill="#cbd5e1" font-size="10" font-family="monospace">quantity [INT]</text>
+                            <text x="360" y="382" fill="#cbd5e1" font-size="10" font-family="monospace">unit_price [DECIMAL]</text>
+                        </g>
+
+                        <!-- PRODUCT TABLE -->
+                        <g class="cursor-pointer group" onclick="highlightEntity('product')">
+                            <rect x="620" y="270" width="200" height="120" rx="8" fill="#003b49" stroke="#00758f" stroke-width="2" class="group-hover:stroke-brand-orange transition-all"/>
+                            <rect x="620" y="270" width="200" height="35" rx="8" fill="#002147"/>
+                            <text x="720" y="292" fill="#fff" font-size="12" font-weight="bold" text-anchor="middle" font-family="sans-serif">products</text>
+                            
+                            <!-- Columns -->
+                            <text x="630" y="322" fill="#f29111" font-size="10" font-weight="bold" font-family="monospace">PK</text>
+                            <text x="655" y="322" fill="#fff" font-size="10" font-family="monospace">product_id [INT]</text>
+                            
+                            <text x="655" y="342" fill="#cbd5e1" font-size="10" font-family="monospace">name [VARCHAR]</text>
+                            <text x="655" y="362" fill="#cbd5e1" font-size="10" font-family="monospace">price [DECIMAL]</text>
+                            <text x="655" y="382" fill="#cbd5e1" font-size="10" font-family="monospace">stock [INT]</text>
+                        </g>
+
+                        <!-- RELATIONSHIP PATHS WITH CROW'S FOOT MARKERS -->
+                        
+                        <!-- 1:N Customers (1) -> Orders (Many) -->
+                        <path d="M 220 95 L 320 95" fill="none" stroke="#00758f" stroke-width="2" marker-start="url(#one-to-one-start)" marker-end="url(#one-to-many)"/>
+                        <text x="270" y="85" fill="#f29111" font-size="9" text-anchor="middle" font-family="sans-serif" font-weight="bold">Places</text>
+                        
+                        <!-- 1:N Orders (1) -> Order_Items (Many) -->
+                        <path d="M 420 150 L 420 270" fill="none" stroke="#00758f" stroke-width="2" marker-start="url(#one-to-one-start)" marker-end="url(#one-to-many)"/>
+                        <text x="430" y="210" fill="#f29111" font-size="9" font-family="sans-serif" font-weight="bold">Contains</text>
+
+                        <!-- 1:N Products (1) -> Order_Items (Many) -->
+                        <path d="M 620 330 L 520 330" fill="none" stroke="#00758f" stroke-width="2" marker-start="url(#one-to-one-start)" marker-end="url(#one-to-many)"/>
+                        <text x="570" y="320" fill="#f29111" font-size="9" text-anchor="middle" font-family="sans-serif" font-weight="bold">Included In</text>
+                        
+                    </svg>
+                </div>
+                <div class="mt-4 text-xs text-slate-400 bg-brand-slate p-3 rounded-lg border border-brand-teal/10 flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-brand-teal"></i>
+                    <span>**Instructor Note:** Click any entity card above to reveal database mapping details, relationship patterns, and integrity parameters.</span>
+                </div>
+            </div>
+
+            <!-- Tab: Chen Notation Diagram -->
+            <div id="content-chen" class="tab-pane hidden flex-col justify-between h-full">
+                <div class="mb-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-circle-nodes text-brand-orange"></i> Chen's Semantic Conceptual Diagram
+                    </h3>
+                    <p class="text-xs text-slate-400">Represents entities as rectangles, relationships as diamonds, and attributes as ovals.</p>
+                </div>
+
+                <div class="bg-brand-slate/80 border border-brand-teal/10 rounded-xl p-4 overflow-x-auto flex justify-center items-center">
+                    <svg viewBox="0 0 850 400" class="w-full min-w-[750px] h-[380px]" xmlns="http://www.w3.org/2000/svg">
+                        
+                        <!-- Entity 1: CUSTOMER -->
+                        <rect x="50" y="160" width="120" height="40" fill="#003b49" stroke="#00758f" stroke-width="2"/>
+                        <text x="110" y="185" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif">CUSTOMER</text>
+                        
+                        <!-- Customer Attributes -->
+                        <ellipse cx="60" cy="100" rx="30" ry="12" fill="#003b49" stroke="#f29111" stroke-width="1.5"/>
+                        <text x="60" y="103" fill="#fff" font-size="9" text-decoration="underline" text-anchor="middle" font-family="sans-serif">id</text>
+                        <line x1="60" y1="112" x2="110" y2="160" stroke="#00758f"/>
+
+                        <ellipse cx="140" cy="100" rx="35" ry="12" fill="#003b49" stroke="#f29111" stroke-width="1.5"/>
+                        <text x="140" y="103" fill="#fff" font-size="9" text-anchor="middle" font-family="sans-serif">email (UQ)</text>
+                        <line x1="140" y1="112" x2="110" y2="160" stroke="#00758f"/>
+                        
+                        <ellipse cx="110" cy="250" rx="40" ry="12" fill="#003b49" stroke="#f29111" stroke-width="1.5"/>
+                        <text x="110" y="253" fill="#fff" font-size="8" text-anchor="middle" font-family="sans-serif">billing_address</text>
+                        <line x1="110" y1="238" x2="110" y2="200" stroke="#00758f"/>
+
+                        <!-- Relationship: Places -->
+                        <polygon points="260,150 300,180 260,210 220,180" fill="#003b49" stroke="#f29111" stroke-width="1.5"/>
+                        <text x="260" y="183" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle" font-family="sans-serif">Places</text>
+                        
+                        <!-- Connecting Line: 1:N -->
+                        <line x1="170" y1="180" x2="220" y2="180" stroke="#00758f" stroke-width="1.5"/>
+                        <text x="195" y="172" fill="#f29111" font-size="11" font-weight="bold" text-anchor="middle">1</text>
+
+                        <!-- Entity 2: ORDER -->
+                        <rect x="350" y="160" width="120" height="40" fill="#003b49" stroke="#00758f" stroke-width="2"/>
+                        <text x="410" y="185" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif">ORDER</text>
+                        
+                        <!-- Connecting Line: Places to Order -->
+                        <line x1="300" y1="180" x2="350" y2="180" stroke="#00758f" stroke-width="1.5"/>
+                        <text x="325" y="172" fill="#f29111" font-size="11" font-weight="bold" text-anchor="middle">N</text>
+
+                        <!-- Relationship: Contains (M:N) -->
+                        <polygon points="540,150 580,180 540,210 500,180" fill="#003b49" stroke="#f29111" stroke-width="1.5"/>
+                        <text x="540" y="183" fill="#fff" font-size="9" font-weight="bold" text-anchor="middle" font-family="sans-serif">Contains</text>
+                        
+                        <line x1="470" y1="180" x2="500" y2="180" stroke="#00758f" stroke-width="1.5"/>
+                        <text x="485" y="172" fill="#f29111" font-size="11" font-weight="bold" text-anchor="middle">M</text>
+
+                        <!-- Attribute on Relationship (Contains) -->
+                        <ellipse cx="540" cy="95" rx="30" ry="12" fill="#003b49" stroke="#f29111" stroke-width="1.5" stroke-dasharray="0"/>
+                        <text x="540" y="98" fill="#fff" font-size="8" text-anchor="middle" font-family="sans-serif">quantity</text>
+                        <line x1="540" y1="107" x2="540" y2="150" stroke="#00758f" stroke-dasharray="3,3"/>
+
+                        <!-- Entity 3: PRODUCT -->
+                        <rect x="660" y="160" width="120" height="40" fill="#003b49" stroke="#00758f" stroke-width="2"/>
+                        <text x="720" y="185" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle" font-family="sans-serif">PRODUCT</text>
+                        
+                        <line x1="580" y1="180" x2="660" y2="180" stroke="#00758f" stroke-width="1.5"/>
+                        <text x="620" y="172" fill="#f29111" font-size="11" font-weight="bold" text-anchor="middle">N</text>
+
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Tab: MySQL DDL Script -->
+            <div id="content-ddl" class="tab-pane hidden flex-col justify-between h-full">
+                <div class="mb-4">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-code text-brand-orange"></i> Production-Ready MySQL DDL script
+                    </h3>
+                    <p class="text-xs text-slate-400">This script enforces complete physical integrity matching our schematic design.</p>
+                </div>
+
+                <div class="relative bg-brand-slate/90 rounded-xl overflow-hidden border border-brand-teal/20">
+                    <pre class="p-4 overflow-y-auto h-[320px] text-xs font-mono text-emerald-400 leading-relaxed">
+<span class="text-slate-500">-- Initialize E-Commerce Database Schema</span>
+<span class="text-brand-orange">CREATE DATABASE</span> IF NOT EXISTS ecommerce_db;
+<span class="text-brand-orange">USE</span> ecommerce_db;
+
+<span class="text-slate-500">-- 1. Customers Table (Resolves Address Composite)</span>
+<span class="text-brand-orange">CREATE TABLE</span> customers (
+    customer_id <span class="text-brand-orange">INT AUTO_INCREMENT</span>,
+    first_name <span class="text-brand-orange">VARCHAR</span>(50) <span class="text-brand-orange">NOT NULL</span>,
+    last_name <span class="text-brand-orange">VARCHAR</span>(50) <span class="text-brand-orange">NOT NULL</span>,
+    email <span class="text-brand-orange">VARCHAR</span>(100) <span class="text-brand-orange">NOT NULL UNIQUE</span>,
+    billing_street <span class="text-brand-orange">VARCHAR</span>(255) <span class="text-brand-orange">NOT NULL</span>,
+    billing_city <span class="text-brand-orange">VARCHAR</span>(100) <span class="text-brand-orange">NOT NULL</span>,
+    billing_zipcode <span class="text-brand-orange">VARCHAR</span>(20) <span class="text-brand-orange">NOT NULL</span>,
+    <span class="text-brand-orange">PRIMARY KEY</span> (customer_id)
+) ENGINE=InnoDB;
+
+<span class="text-slate-500">-- 2. Orders Table (Enforces 1:N Parent-Child Relationship)</span>
+<span class="text-brand-orange">CREATE TABLE</span> orders (
+    order_id <span class="text-brand-orange">INT AUTO_INCREMENT</span>,
+    order_date <span class="text-brand-orange">DATETIME DEFAULT CURRENT_TIMESTAMP</span>,
+    customer_id <span class="text-brand-orange">INT NOT NULL</span>,
+    <span class="text-brand-orange">PRIMARY KEY</span> (order_id),
+    <span class="text-brand-orange">CONSTRAINT</span> fk_orders_customer
+        <span class="text-brand-orange">FOREIGN KEY</span> (customer_id) 
+        <span class="text-brand-orange">REFERENCES</span> customers(customer_id)
+        <span class="text-brand-orange">ON DELETE CASCADE</span>
+) ENGINE=InnoDB;
+
+<span class="text-slate-500">-- 3. Products Table</span>
+<span class="text-brand-orange">CREATE TABLE</span> products (
+    product_id <span class="text-brand-orange">INT AUTO_INCREMENT</span>,
+    name <span class="text-brand-orange">VARCHAR</span>(150) <span class="text-brand-orange">NOT NULL</span>,
+    price <span class="text-brand-orange">DECIMAL</span>(10, 2) <span class="text-brand-orange">NOT NULL CHECK</span> (price >= 0),
+    stock <span class="text-brand-orange">INT NOT NULL DEFAULT</span> 0,
+    <span class="text-brand-orange">PRIMARY KEY</span> (product_id)
+) ENGINE=InnoDB;
+
+<span class="text-slate-500">-- 4. Order_Items (Bridge table resolving M:N Contains Relationship)</span>
+<span class="text-brand-orange">CREATE TABLE</span> order_items (
+    order_id <span class="text-brand-orange">INT</span>,
+    product_id <span class="text-brand-orange">INT</span>,
+    quantity <span class="text-brand-orange">INT NOT NULL CHECK</span> (quantity > 0),
+    unit_price <span class="text-brand-orange">DECIMAL</span>(10, 2) <span class="text-brand-orange">NOT NULL</span>,
+    <span class="text-brand-orange">PRIMARY KEY</span> (order_id, product_id),
+    <span class="text-brand-orange">FOREIGN KEY</span> (order_id) <span class="text-brand-orange">REFERENCES</span> orders(order_id) <span class="text-brand-orange">ON DELETE CASCADE</span>,
+    <span class="text-brand-orange">FOREIGN KEY</span> (product_id) <span class="text-brand-orange">REFERENCES</span> products(product_id)
+) ENGINE=InnoDB;</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Inspection & Breakdown Panel (Right 4 Columns) -->
+        <div class="lg:col-span-4 space-y-6">
+            
+            <!-- Dynamic Information Panel -->
+            <div class="bg-brand-navy border border-brand-teal/20 rounded-2xl p-6 shadow-xl">
+                <h3 class="text-sm font-bold text-brand-orange uppercase tracking-wider mb-4 pb-2 border-b border-brand-teal/10">
+                    Entity Explorer
+                </h3>
+                <div id="inspector-card" class="space-y-4">
+                    <div class="text-center py-12">
+                        <i class="fa-solid fa-arrow-pointer text-4xl text-brand-teal mb-4 animate-bounce"></i>
+                        <p class="text-sm text-slate-300">Select any entity card on the diagram to see full physical database mapping details.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Conceptual Constraints Checklist -->
+            <div class="bg-brand-navy border border-brand-teal/20 rounded-2xl p-6 shadow-xl space-y-4">
+                <h3 class="text-sm font-bold text-white uppercase tracking-wider">
+                    Core Design Rules Enforced
+                </h3>
+                <div class="space-y-3">
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-circle-check text-emerald-400 mt-1"></i>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-200">1st Normal Form (1NF) Compliant</h4>
+                            <p class="text-[11px] text-slate-400">All columns hold strictly atomic values. Composite attributes like address have been split.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-circle-check text-emerald-400 mt-1"></i>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-200">Bridge Tables Created</h4>
+                            <p class="text-[11px] text-slate-400">The M:N relationship between Orders and Products is successfully mapped to an intermediate junction table.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i class="fa-solid fa-circle-check text-emerald-400 mt-1"></i>
+                        <div>
+                            <h4 class="text-xs font-bold text-slate-200">Referential Integrity Managed</h4>
+                            <p class="text-[11px] text-slate-400">FK constraints are set with cascades (`ON DELETE CASCADE`) to prevent orphaned rows.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="bg-brand-navy border-t border-brand-teal/30 py-3 text-center text-xs text-slate-400">
+        © 2026 Academic DBMS Lecture Series. Case Study Corrections Module (MySQL v8.x Reference Architecture).
+    </footer>
+
+    <!-- Interactive Navigation Controller Scripts -->
+    <script>
+        // Database Metadata for interactive explorer
+        const schemaMetadata = {
+            customer: {
+                title: "customers Table",
+                concept: "Represents the conceptual CUSTOMER entity set.",
+                mapping: "<strong>Composite Field Splitting:</strong> In conceptual model, Address is composite. Here, we resolve it as three separate atomic columns: `billing_street`, `billing_city`, and `billing_zipcode`. This satisfies 1st Normal Form (1NF).",
+                keys: "<strong>Primary Key:</strong> `customer_id` (Auto-incrementing integer).",
+                validation: "<strong>Unique Constraint:</strong> `email` column requires a UNIQUE index to prevent duplicates."
+            },
+            order: {
+                title: "orders Table",
+                concept: "Represents the conceptual ORDER entity set.",
+                mapping: "<strong>Parent-Child Relationship:</strong> Linked via a 1:N Places relationship with the Customer table. The 'Many' side (orders) contains a Foreign Key `customer_id` referencing the 'One' side (customers).",
+                keys: "<strong>Primary Key:</strong> `order_id` (Primary Identifier).",
+                validation: "<strong>Integrity Rule:</strong> Enforces `ON DELETE CASCADE` so deleting a customer automatically cancels their order history."
+            },
+            order_items: {
+                title: "order_items Table",
+                concept: "The Bridge / Junction Table resolving M:N Relationship.",
+                mapping: "<strong>M:N Relationship Solver:</strong> Because a customer order can contain multiple products, and products are placed across multiple orders, we resolve this many-to-many model using this dedicated bridge table containing relationship attributes.",
+                keys: "<strong>Composite Primary Key:</strong> Combines (`order_id`, `product_id`). This ensures a product cannot be added twice to the same order item entry.",
+                validation: "<strong>Relationship Attribute:</strong> `unit_price` captures the historical price at the moment of checkout, protecting historical invoices from future product price changes."
+            },
+            product: {
+                title: "products Table",
+                concept: "Represents the catalog PRODUCT entity set.",
+                mapping: "<strong>Core Catalog Table:</strong> Stores static description, base pricing metrics, and real-time physical warehouse stock count.",
+                keys: "<strong>Primary Key:</strong> `product_id` (Primary Identifier).",
+                validation: "<strong>Check Constraint:</strong> Price cannot be negative (`CHECK price >= 0`)."
+            }
+        };
+
+        // Tab Switching Mechanism
+        function switchTab(tabId) {
+            // Hide all tab content
+            document.querySelectorAll('.tab-pane').forEach(el => el.classList.add('hidden'));
+            
+            // Remove active classes from navigation buttons
+            document.querySelectorAll('header button').forEach(el => {
+                el.classList.remove('bg-brand-teal', 'text-white', 'shadow');
+                el.classList.add('text-slate-400');
+            });
+
+            // Show current active tab content
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            document.getElementById(`content-${tabId}`).classList.add('flex');
+            
+            // Activate button styles
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.remove('text-slate-400');
+            activeBtn.classList.add('bg-brand-teal', 'text-white', 'shadow');
+        }
+
+        // Entity Inspector Mapping
+        function highlightEntity(entityKey) {
+            const data = schemaMetadata[entityKey];
+            const card = document.getElementById('inspector-card');
+            
+            card.innerHTML = `
+                <div class="space-y-3">
+                    <h4 class="text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-table text-brand-orange"></i> ${data.title}
+                    </h4>
+                    <p class="text-xs text-slate-300 font-mono italic">${data.concept}</p>
+                    <div class="bg-brand-slate p-3 rounded border border-brand-teal/10 space-y-2 text-xs">
+                        <p>${data.mapping}</p>
+                        <p class="pt-2 border-t border-brand-teal/10">${data.keys}</p>
+                        <p class="pt-2 border-t border-brand-teal/10 text-brand-orange">${data.validation}</p>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
